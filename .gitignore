@@ -1,0 +1,7 @@
+# Ignore everything
+*
+# But not Program.cs
+!Program.cs
+
+# And not .gitignore itself
+!.gitignore
