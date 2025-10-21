@@ -143,8 +143,8 @@ internal class Program
         }
 
         //gen data
-        ar4 = genValue(ar4);
-        ar5 = genValue(ar5);
+        ar4 = genValue_A(ar4);
+        ar5 = genValue_A(ar5);
         //multiply matrix
         Timing t1 = new Timing();
         t1.startTime();
@@ -178,9 +178,53 @@ internal class Program
     }
 
 
-    //gen matrix value
-
+    
+    static List<T> genValue_L<T>(List<T> arr) where T : struct
+    {
+        Random rnd = new Random();
+        for (int i = 0; i < arr.Count; i++)
+        {
+            
+            if (typeof(T) == typeof(int))
+            {
+                arr[i] = (T)(object)rnd.Next(1, 9);
+            }
+            else if (typeof(T) == typeof(double))
+            {
+                arr[i] = (T)(object)(rnd.NextDouble() * 8 + 1);
+            }
+            else if (typeof(T) == typeof(float))
+            {
+                arr[i] = (T)(object)(float)(rnd.NextDouble() * 8 + 1);
+            }
+        }
+        return arr;
+    }
+    static ArrayList genValue_AL(ArrayList arr){
+        Random rnd = new Random();
+        for (int i = 0; i < arr.Count; i++)
+        {
+            arr[i] = rnd.Next(1, 9);
+        }
+        return arr;
+    }
+    
     static Array genValue(Array arr){
+        Random rnd = new Random();
+        for (int i = arr.GetLowerBound(0);
+                    i <= arr.GetUpperBound(0); i++)
+        {
+            for (int j = arr.GetLowerBound(1);
+                    j <= arr.GetUpperBound(1); j++)
+            {
+                int x = rnd.Next(1, 9);
+                arr.SetValue(x, i, j);
+            }
+        }
+        return arr;
+    }
+    
+    static Array genValue_A(Array arr){
         Random rnd = new Random();
         for (int i = arr.GetLowerBound(0);
                     i <= arr.GetUpperBound(0); i++)
@@ -214,7 +258,7 @@ internal class Program
         int bColUB = b.GetUpperBound(1);
         int aColLB = a.GetLowerBound(1);
         int bRowLB = b.GetLowerBound(0);
-        int commonLen = a.GetLength(1); // == b.GetLength(0)
+        int commonLen = a.GetLength(1); 
 
         for (int i = aRowLB; i <= aRowUB; i++)
         {
@@ -285,7 +329,7 @@ static Array genArray(){
 
     //  sort array (quick sort)
 
-    static void quickSort(ref Array arr, int left, int right)
+static void quickSort(ref Array arr, int left, int right)
     {
         int i = left, j = right;
         int pivot = (int)arr.GetValue((left + right) / 2);
@@ -314,5 +358,63 @@ static Array genArray(){
         if (i < right)
             quickSort(ref arr, i, right);
     }
+static void quickSort(ref ArrayList arr, int left, int right)
+    {
+        int i = left, j = right;
+        int pivot = (int)arr[(left + right) / 2]!;
 
+        while (i <= j)
+        {
+            while ((int)arr[i]! < pivot)
+                i++;
+            while ((int)arr[j]! > pivot)
+                j--;
+            if (i <= j)
+            {
+                // swap
+                object? tmp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = tmp;
+
+                i++;
+                j--;
+            }
+        }
+
+        // recursion
+        if (left < j)
+            quickSort(ref arr, left, j);
+        if (i < right)
+            quickSort(ref arr, i, right);
+    }
+
+static void quickSort<T>(ref List<T> arr, int left, int right) where T : IComparable<T>
+    {
+        int i = left, j = right;
+        T pivot = arr[(left + right) / 2];
+
+        while (i <= j)
+        {
+            while (arr[i].CompareTo(pivot) < 0)
+                i++;
+            while (arr[j].CompareTo(pivot) > 0)
+                j--;
+            if (i <= j)
+            {
+                // swap
+                T tmp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = tmp;
+
+                i++;
+                j--;
+            }
+        }
+
+        // recursion
+        if (left < j)
+            quickSort(ref arr, left, j);
+        if (i < right)
+            quickSort(ref arr, i, right);
+    }
 }
